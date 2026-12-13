@@ -48,7 +48,8 @@ namespace TestHelper.RuntimeInternals.Wrappers.UnityEditor
             var instance = gameViewSizeConstructor?.Invoke(new[] { typeAspectRatio, 1920, 1080, "Full HD" });
             var other = new GameViewSizeWrapper(instance);
 
-            Assume.That(other.DisplayText(), Is.EqualTo("Full HD (1920:1080 Aspect)"));
+            // Not the full display text, because Unity 2019.4 omits the " Aspect" suffix
+            Assume.That(other.DisplayText(), Does.StartWith("Full HD (1920:1080"));
             Assert.That(_sut.Equals(other), Is.False);
         }
 
