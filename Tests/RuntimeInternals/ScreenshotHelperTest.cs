@@ -29,7 +29,14 @@ namespace TestHelper.RuntimeInternals
         private Text _text;
 
 #if ENABLE_FLIP_BINDING
-        [LoadAsset("../Images/OSXEditor/" + nameof(TakeScreenshot_ImagesMatch) + ".png")] // VGA
+#if UNITY_EDITOR_LINUX
+        // The built-in font falls back to a different OS font on Linux, so the macOS images exceed the FLIP tolerance
+        private const string EditorImagesDirectory = "../Images/LinuxEditor/";
+#else
+        private const string EditorImagesDirectory = "../Images/OSXEditor/";
+#endif
+
+        [LoadAsset(EditorImagesDirectory + nameof(TakeScreenshot_ImagesMatch) + ".png")] // VGA
         private readonly Texture2D _expectedTakeScreenshotImagesMatch;
         // Note: In the image inspector window, set the following:
         //      - Advanced > Non-Power of 2: None
@@ -42,7 +49,7 @@ namespace TestHelper.RuntimeInternals
 #endif
         private readonly Texture2D _expectedTakeScreenshotImagesMatchOnPlayer;
 
-        [LoadAsset("../Images/OSXEditor/" + nameof(TakeScreenshotAsync_ImagesMatch) + ".png")] // VGA
+        [LoadAsset(EditorImagesDirectory + nameof(TakeScreenshotAsync_ImagesMatch) + ".png")] // VGA
         private readonly Texture2D _expectedTakeScreenshotAsyncImagesMatch;
 
 #if UNITY_STANDALONE_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX
@@ -52,7 +59,7 @@ namespace TestHelper.RuntimeInternals
 #endif
         private readonly Texture2D _expectedTakeScreenshotAsyncImagesMatchOnPlayer;
 
-        [LoadAsset("../Images/OSXEditor/" + nameof(TakeScreenshotAsync_WithScale_ImagesMatch) + ".png")]
+        [LoadAsset(EditorImagesDirectory + nameof(TakeScreenshotAsync_WithScale_ImagesMatch) + ".png")]
         private readonly Texture2D _expectedTakeScreenshotAsyncWithScaleImagesMatch;
 
         [OneTimeSetUp]

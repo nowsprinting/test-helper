@@ -42,26 +42,23 @@ jobs:
       matrix:
         unityVersion: # Available versions see: https://game.ci/docs/docker/versions
           - 2019.4.41f2
-          - 2022.3.62f3 # Non-Enterprise LTS
-          - 6000.0.82f1
-          - 6000.3.23f1
-          - &latest_unity_version 6000.6.0f1
+          - 6000.0.85f2 # Non-Enterprise LTS
+          - 6000.3.30f1
+          - &latest_unity_version 6000.7.0f1
         testMode:
           - All # run tests in editor
         include:
           - unityVersion: *latest_unity_version
             octocov: true
             flip: true
-          - unityVersion: 6000.0.63f1 # "Error building Player because scripts are compiling" in 6000.0.64f1 and 6000.3.1f1
+          - unityVersion: *latest_unity_version
             testMode: Standalone  # run tests on player
 
     steps:
       - name: Create project for test
-        uses: nowsprinting/create-unity-project-action@c086a110a56fd0600a6051e709d99e635e3f208e # v4.1
+        uses: nowsprinting/create-unity-project-action@09de0c3ffb5e3f754e4cfe5f2d3dcae9bdfc69b7 # v4.2.0
         with:
           project-path: .
-          scripting-backend: 1        # IL2CPP
-          il2cpp-code-generation: 1   # Optimize for code size and build time
           managed-stripping-level: 3  # High
 
       - name: Get package checkout path
@@ -118,13 +115,13 @@ jobs:
         run: echo "secret_key=UNITY_LICENSE_$(echo ${{ matrix.unityVersion }} | cut -c 1-4)" >> "$GITHUB_ENV"
 
       - name: Run tests
-        uses: game-ci/unity-test-runner@f7d28f891263d875d47ef34370e9e8dd6087e1ef  # v5.0.0-beta.1
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a  # v4.4.1
         with:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           unityVersion: ${{ matrix.unityVersion }}  # Default is `auto`
           checkName: test (${{ matrix.unityVersion }}, ${{ matrix.testMode }})
           projectPath: ${{ env.CREATED_PROJECT_PATH }}
-          customParameters: -retry 5 -testCategory "!IgnoreCI" -testHelperScreenshotDirectory /github/workspace/artifacts/Screenshots
+          customParameters: -retry 2 -testCategory "!IgnoreCI" -testHelperScreenshotDirectory /github/workspace/artifacts/Screenshots
           # Note: `/github/workspace/artifacts` is the artifacts path inside the game-ci container
           coverageOptions: generateAdditionalMetrics;generateTestReferences;generateHtmlReport;generateAdditionalReports;dontClear;assemblyFilters:${{ env.assembly_filters }}
           # see: https://docs.unity3d.com/Packages/com.unity.testtools.codecoverage@1.2/manual/CoverageBatchmode.html
