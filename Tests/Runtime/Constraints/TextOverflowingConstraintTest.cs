@@ -121,6 +121,23 @@ namespace TestHelper.Constraints
             tmpText.overflowMode = overflowMode;
             return tmpText;
         }
+
+        private const int MaxShaderCompilationWaitFrames = 300;
+
+        // Waits inside the test, because the Editor compiles shaders asynchronously from the first render, and a compile
+        // error logged frames later fails the next test (the TMP shader compile error on Unity older than 2022.3).
+        // Not ShaderUtil.IsPassCompiled, because the material and pass that uGUI renders (materialForRendering) may
+        // differ from TMP_Text.material.
+        private static async UniTask WaitForShaderCompilationAsync()
+        {
+            await UniTask.NextFrame();
+#if UNITY_EDITOR
+            for (var i = 0; i < MaxShaderCompilationWaitFrames && UnityEditor.ShaderUtil.anythingCompiling; i++)
+            {
+                await UniTask.NextFrame();
+            }
+#endif
+        }
 #endif
 
         private static object AsActual(RectTransform rectTransform, ActualKind kind)
@@ -554,7 +571,7 @@ namespace TestHelper.Constraints
             var tmpText = CreateTmpText(canvas.transform, "Label", "Hi", new Vector2(300f, 100f));
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(tmpText.GetComponent<RectTransform>(), Is.Not.TextOverflowing);
         }
@@ -568,7 +585,7 @@ namespace TestHelper.Constraints
                 "This is a long sentence that will wrap over lines", new Vector2(100f, 10f));
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(() =>
             {
@@ -589,7 +606,7 @@ namespace TestHelper.Constraints
                 enableAutoSizing: true);
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(tmpText.GetComponent<RectTransform>(), Is.Not.TextOverflowing);
         }
@@ -609,7 +626,7 @@ namespace TestHelper.Constraints
             tmpText.fontSizeMax = 40f;
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
             // Guard the fixture: if a font's metrics let the text fit at the minimum size after all,
             // report Inconclusive instead of a false result.
             Assume.That(tmpText.firstOverflowCharacterIndex, Is.GreaterThanOrEqualTo(0));
@@ -632,7 +649,7 @@ namespace TestHelper.Constraints
                 new Vector2(5f, 100f), enableWordWrapping: false);
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(() =>
             {
@@ -654,7 +671,7 @@ namespace TestHelper.Constraints
                 "This is a long sentence that will wrap over lines", new Vector2(150f, 300f));
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(tmpText.GetComponent<RectTransform>(), Is.Not.TextOverflowing);
         }
@@ -673,7 +690,7 @@ namespace TestHelper.Constraints
             // no font-dependent measure-then-resize choreography needed.
             tmpText.margin = new Vector4(490f, 0f, 490f, 0f); // x=left, z=right
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(() =>
             {
@@ -695,7 +712,7 @@ namespace TestHelper.Constraints
                 overflowMode: overflowMode);
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(() =>
             {
@@ -709,7 +726,7 @@ namespace TestHelper.Constraints
         [Test]
         [CreateScene]
         [Category("Acceptance")]
-        public void IsNotTextOverflowing_TmpEmptyTextNotLaidOut_Success()
+        public async Task IsNotTextOverflowing_TmpEmptyTextNotLaidOut_Success()
         {
             var canvas = CreateCanvas();
             var tmpText = CreateTmpText(canvas.transform, "Label", string.Empty, new Vector2(5f, 5f));
@@ -718,12 +735,13 @@ namespace TestHelper.Constraints
             // overflow, so it must pass without being reported as "not laid out".
 
             Assert.That(tmpText.GetComponent<RectTransform>(), Is.Not.TextOverflowing);
+            await WaitForShaderCompilationAsync(); // After asserting, so that the text is still not laid out
         }
 
         [Test]
         [CreateScene]
         [Category("Acceptance")]
-        public void IsNotTextOverflowing_TmpTextNotLaidOut_Failure()
+        public async Task IsNotTextOverflowing_TmpTextNotLaidOut_Failure()
         {
             var canvas = CreateCanvas();
             var tmpText = CreateTmpText(canvas.transform, "Label", "Some text", new Vector2(200f, 50f));
@@ -738,6 +756,7 @@ namespace TestHelper.Constraints
             }, Throws.TypeOf<AssertionException>()
                 .With.Message.Contains("\"Label\"")
                 .And.Message.Contains("has not been laid out; call Canvas.ForceUpdateCanvases() before asserting"));
+            await WaitForShaderCompilationAsync(); // After asserting, so that the text is still not laid out
         }
 
         [Test]
@@ -758,7 +777,7 @@ namespace TestHelper.Constraints
                 new Vector2(5f, 5f), enableWordWrapping: false);
             Assume.That(tmpText.font, Is.Not.Null);
             Canvas.ForceUpdateCanvases();
-            await UniTask.NextFrame();
+            await WaitForShaderCompilationAsync();
 
             Assert.That(uguiText.GetComponent<RectTransform>(), Is.Not.TextOverflowing);
         }
