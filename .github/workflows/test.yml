@@ -42,17 +42,16 @@ jobs:
       matrix:
         unityVersion: # Available versions see: https://game.ci/docs/docker/versions
           - 2019.4.41f2
-          - 2022.3.62f3 # Non-Enterprise LTS
-          - 6000.0.82f1
-          - 6000.3.23f1
-          - &latest_unity_version 6000.6.0f1
+          - 6000.0.85f2 # Non-Enterprise LTS
+          - 6000.3.30f1
+          - &latest_unity_version 6000.7.0f1
         testMode:
           - All # run tests in editor
         include:
           - unityVersion: *latest_unity_version
             octocov: true
             flip: true
-          - unityVersion: 6000.0.63f1 # "Error building Player because scripts are compiling" in 6000.0.64f1 and 6000.3.1f1
+          - unityVersion: *latest_unity_version
             testMode: Standalone  # run tests on player
 
     steps:
@@ -60,8 +59,6 @@ jobs:
         uses: nowsprinting/create-unity-project-action@c086a110a56fd0600a6051e709d99e635e3f208e # v4.1
         with:
           project-path: .
-          scripting-backend: 1        # IL2CPP
-          il2cpp-code-generation: 1   # Optimize for code size and build time
           managed-stripping-level: 3  # High
 
       - name: Get package checkout path
