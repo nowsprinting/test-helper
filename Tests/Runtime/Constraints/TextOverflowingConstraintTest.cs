@@ -10,6 +10,9 @@ using TestHelper.Attributes;
 using TMPro;
 #endif
 using UnityEngine;
+#if !UNITY_2022_3_OR_NEWER
+using UnityEngine.TestTools;
+#endif
 using UnityEngine.UI;
 
 namespace TestHelper.Constraints
@@ -90,6 +93,12 @@ namespace TestHelper.Constraints
             bool enableWordWrapping = true, bool enableAutoSizing = false,
             TextOverflowModes overflowMode = TextOverflowModes.Overflow)
         {
+#if !UNITY_2022_3_OR_NEWER
+            // TMP shaders call UIGammaToLinear, which Unity lacks before 2021.3.34f1 and 2022.2.15f1, and the shader
+            // compile error fails whichever TMP test renders first. Not skipping the TMP tests, because the TMP layout
+            // these tests verify works without the shaders.
+            LogAssert.ignoreFailingMessages = true;
+#endif
             var gameObject = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             var rectTransform = (RectTransform)gameObject.transform;
             rectTransform.SetParent(parent, worldPositionStays: false);
