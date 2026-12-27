@@ -147,10 +147,19 @@ namespace TestHelper.Attributes
                 SceneManager.SetActiveScene(_beforeActiveScene);
             }
 
-            if (SceneManager.GetActiveScene() != _newScene)
+            // Edit Mode is left as is: its untitled scene does not block the next NewScene.
+            if (!Application.isPlaying && SceneManager.GetActiveScene() == _newScene)
             {
-                yield return SceneManager.UnloadSceneAsync(_newScene);
+                yield break;
             }
+
+            // Unity cannot unload the last loaded scene, and leaving it loaded would keep its name taken on a retry.
+            if (SceneManager.sceneCount == 1)
+            {
+                SceneManager.CreateScene($"Empty scene after {_newScene.name}");
+            }
+
+            yield return SceneManager.UnloadSceneAsync(_newScene);
         }
     }
 }
