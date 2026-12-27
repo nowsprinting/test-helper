@@ -7,6 +7,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using TestHelper.RuntimeInternals;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -147,6 +148,25 @@ namespace TestHelper.Attributes
 
             yield return sut.BeforeTest(null); // unloads the loaded scene
             yield return sut.AfterTest(null);
+
+            Assert.That(SceneManager.GetSceneByName(createdSceneName).isLoaded, Is.False);
+        }
+
+        [UnityTest]
+        [LoadScene("./LoadSceneAttributeTest.unity")] // Single mode, so no test runner's scene stays loaded
+        // Not an async Task test: for the same reason as AfterTest_PreviousActiveSceneUnloaded_UnloadsCreatedScene.
+#pragma warning disable UTF4006
+        public IEnumerator AfterTest_AnotherSceneIsStillLoading_UnloadsCreatedScene()
+#pragma warning restore UTF4006
+        {
+            var createdSceneName = $"Scene of {TestContext.CurrentContext.Test.FullName}";
+            var sut = new CreateSceneAttribute(unloadOthers: true);
+            yield return sut.BeforeTest(null); // unloads the loaded scene
+            var loading = SceneManagerHelper.LoadSceneAsync("./LoadSceneAttributeTest.unity", LoadSceneMode.Additive);
+            Assume.That(SceneManager.sceneCount, Is.EqualTo(2));
+
+            yield return sut.AfterTest(null);
+            yield return loading;
 
             Assert.That(SceneManager.GetSceneByName(createdSceneName).isLoaded, Is.False);
         }
