@@ -208,7 +208,7 @@ public class MyTestClass
         // e.g., Test needs to take a screenshot.
 
         yield return new WaitForEndOfFrame();
-        ImageAssert.AreEqual(expectedTexture, Camera.main, settings);
+        var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
     }
 }
 ```
