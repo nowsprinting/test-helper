@@ -138,6 +138,21 @@ namespace TestHelper.Attributes
             }
         }
 
+        // Not SceneManager.sceneCount: it counts scenes still loading. Not loadedSceneCount: Unity 2019.4 lacks it.
+        private bool IsAnotherSceneLoaded()
+        {
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene != _newScene && scene.isLoaded)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <inheritdoc />
         public IEnumerator AfterTest(ITest test)
         {
@@ -158,7 +173,7 @@ namespace TestHelper.Attributes
             }
 
             // Unity cannot unload the last loaded scene, and leaving it loaded would keep its name taken on a retry.
-            if (SceneManager.sceneCount == 1)
+            if (!IsAnotherSceneLoaded())
             {
                 SceneManager.CreateScene($"Empty scene after {_newScene.name}");
             }
