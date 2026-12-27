@@ -208,7 +208,7 @@ public class MyTestClass
         // e.g., Test needs to take a screenshot.
 
         yield return new WaitForEndOfFrame();
-        ImageAssert.AreEqual(expectedTexture, Camera.main, settings);
+        var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
     }
 }
 ```
@@ -369,10 +369,13 @@ public class MyTestClass
 > `RecordVideoAttribute` is an optional functionality. To use it, you need to install the [Instant Replay for Unity](https://github.com/CyberAgentGameEntertainment/InstantReplay) package v1.0.0 or newer separately via the Package Manager window.
 
 > [!IMPORTANT]
-> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview) or [GameViewResolutionAttribute](#gameviewresolution) if running on batchmode.
+> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview), [GameViewResolutionAttribute](#gameviewresolution), or the [GameView resolution command line options](#gameview-resolution) if running on batchmode. The command line options apply to the whole test run, so you do not need to add these attributes to each test just to run them on CI.
 
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
+
+> [!TIP]
+> On Linux, Instant Replay for Unity requires [FFmpeg](https://ffmpeg.org/) to be installed.
 
 
 #### TakeScreenshot
@@ -402,10 +405,19 @@ public class MyTestClass
 ```
 
 > [!IMPORTANT]
-> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview) or [GameViewResolutionAttribute](#gameviewresolution) if running on batchmode.
+> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview), [GameViewResolutionAttribute](#gameviewresolution), or the [GameView resolution command line options](#gameview-resolution) if running on batchmode. The command line options apply to the whole test run, so you do not need to add these attributes to each test just to run them on CI.
 
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
+
+> [!IMPORTANT]
+> The after-test processes of attributes run in the order the attributes are written. When used with [CreateSceneAttribute](#createscene), write `[TakeScreenshot]` first, because `CreateSceneAttribute` unloads the created scene after the test.
+
+> [!IMPORTANT]
+> When used with [CreateSceneAttribute](#createscene), specify `camera: true`. Without a camera (the default), the `GameView` background is never cleared, so what a previous test rendered remains in the screenshot (a Screen Space - Overlay `Canvas` does not clear the background by itself).
+
+> [!IMPORTANT]
+> The screenshot is taken after `TearDown`. Note that anything `TearDown` changes on the screen appears in the screenshot.
 
 > [!NOTE]
 > If you want to take screenshots at any time, use the [ScreenshotHelper](#screenshothelper) class.
@@ -419,7 +431,7 @@ public class MyTestClass
 
 #### TimeScale
 
-`TimeScaleAttribute` is an NUnit test attribute class to change the [Time.timeScale](https://docs.unity3d.com/ScriptReference/Time-timeScale.html) during the test running.
+`TimeScaleAttribute` is an NUnit test attribute class to change the [Time.timeScale](https://docs.unity3d.com/ScriptReference/Time-timeScale.html) during the test running. The change applies only while the test with this attribute is running, and `Time.timeScale` is restored when the test finishes.
 
 This attribute can be placed on the test method only.
 Can be used with sync `Test`, async `Test`, and `UnityTest`.
@@ -934,7 +946,7 @@ public class MyTestClass
 ```
 
 > [!IMPORTANT]
-> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview) or [GameViewResolutionAttribute](#gameviewresolution) if running on batchmode.
+> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview), [GameViewResolutionAttribute](#gameviewresolution), or the [GameView resolution command line options](#gameview-resolution) if running on batchmode. The command line options apply to the whole test run, so you do not need to add these attributes to each test just to run them on CI.
 
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
