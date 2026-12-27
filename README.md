@@ -93,6 +93,9 @@ public class MyTestClass
 > [!TIP]\
 > If you want to unload other scenes, specify the `unloadOthers` option.
 
+> [!TIP]\
+> If you want to destroy the root GameObjects in the DontDestroyOnLoad scene before creating the scene, specify the `destroyDontDestroyOnLoadObjects` option (Play Mode tests only). The default will become `true` in a future release.
+
 > [!NOTE]\
 > This process runs after `OneTimeSetUp` and before `SetUp`
 
@@ -326,6 +329,9 @@ public class MyTestClass
 > [!NOTE]\
 > This process runs after `OneTimeSetUp` and before `SetUp`.
 > If you want to load during `SetUp` and testing, use [BuildSceneAttribute](#buildscene) and [SceneManagerHelper](#scenemanagerhelper) method instead.
+
+> [!TIP]\
+> If you want to destroy the root GameObjects in the DontDestroyOnLoad scene before loading the scene, specify the `destroyDontDestroyOnLoadObjects` option (Play Mode tests only). The default will become `true` in a future release.
 
 > [!NOTE]\
 > If you use the Raycaster in your tests, you must delay one frame after loading the scene.

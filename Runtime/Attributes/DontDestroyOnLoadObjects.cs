@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Koji Hasegawa.
 // This software is released under the MIT License.
 
+using System.Collections;
+using UnityEngine;
+
 namespace TestHelper.Attributes
 {
     /// <summary>
@@ -8,12 +11,40 @@ namespace TestHelper.Attributes
     /// </summary>
     internal static class DontDestroyOnLoadObjects
     {
+        private const string TestRunnerName = "Code-based tests runner";
+
         /// <summary>
-        /// Destroy the DontDestroyOnLoad objects, except the ones the test run depends on.
+        /// Destroy the DontDestroyOnLoad objects, except the ones the test run depends on, and wait until they are gone.
         /// Does nothing in Edit Mode.
         /// </summary>
-        internal static void DestroyAll()
+        internal static IEnumerator DestroyAll()
         {
+            if (!Application.isPlaying)
+            {
+                yield break;
+            }
+
+            // Not Object.FindObjectsByType: it misses inactive GameObjects on the Unity versions that cannot
+            // include them. The DontDestroyOnLoad scene is reachable only through a GameObject in it, so a probe
+            // is put there; the probe is one of the roots and is destroyed with them.
+            var probe = new GameObject("DontDestroyOnLoad probe");
+            Object.DontDestroyOnLoad(probe);
+
+            foreach (var root in probe.scene.GetRootGameObjects())
+            {
+                // Not only the name: a hidden root is one a package keeps for itself (e.g., Unity IAP),
+                // and the test cannot recreate it.
+                if (root.name == TestRunnerName || (root.hideFlags & HideFlags.HideInHierarchy) != 0)
+                {
+                    continue;
+                }
+
+                Object.Destroy(root);
+            }
+
+            // Not Object.DestroyImmediate, which Unity advises against in a running game: Object.Destroy takes
+            // effect at the end of the frame, so wait for it.
+            yield return null;
         }
     }
 }

@@ -20,6 +20,8 @@ namespace TestHelper.Attributes
     [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
     public class LoadSceneAttribute : BuildSceneAttribute, IOuterUnityTestAction
     {
+        private readonly bool _destroyDontDestroyOnLoadObjects;
+
         /// <summary>
         /// Load a scene before running the test.
         /// <p/>
@@ -38,6 +40,11 @@ namespace TestHelper.Attributes
         /// If the value is omitted, the scene name will be derived from the test file name
         /// (e.g., `Asset/Tests/ScreenshotTest.cs` will load `Asset/Tests/ScreenshotTest.unity`).
         /// </param>
+        /// <param name="destroyDontDestroyOnLoadObjects">true: destroy the root GameObjects in the DontDestroyOnLoad scene (inactive ones too) before loading the scene, in Play Mode tests.
+        /// The Unity Test Framework's runner and the GameObjects with <c>HideFlags.HideInHierarchy</c> are not destroyed.
+        /// Does nothing in Edit Mode tests.
+        /// The default will become <c>true</c> in a future release.
+        /// </param>
         /// <param name="callerFilePath">Test file path set by <see cref="CallerFilePathAttribute"/></param>
         /// <remarks>
         /// This process runs after <c>OneTimeSetUp</c> and before <c>SetUp</c>.
@@ -50,11 +57,17 @@ namespace TestHelper.Attributes
             [CallerFilePath] string callerFilePath = null)
             : base(path, callerFilePath)
         {
+            _destroyDontDestroyOnLoadObjects = destroyDontDestroyOnLoadObjects;
         }
 
         /// <inheritdoc />
         public IEnumerator BeforeTest(ITest test)
         {
+            if (_destroyDontDestroyOnLoadObjects)
+            {
+                yield return DontDestroyOnLoadObjects.DestroyAll();
+            }
+
             // ReSharper disable once ExplicitCallerInfoArgument
             yield return SceneManagerHelper.LoadSceneAsync(ScenePath, LoadSceneMode.Single, LocalPhysicsMode.None,
                 CallerFilePath);
