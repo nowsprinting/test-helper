@@ -369,7 +369,7 @@ public class MyTestClass
 > `RecordVideoAttribute` is an optional functionality. To use it, you need to install the [Instant Replay for Unity](https://github.com/CyberAgentGameEntertainment/InstantReplay) package v1.0.0 or newer separately via the Package Manager window.
 
 > [!IMPORTANT]
-> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview) or [GameViewResolutionAttribute](#gameviewresolution) if running on batchmode.
+> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview), [GameViewResolutionAttribute](#gameviewresolution), or the [GameView resolution command line options](#gameview-resolution) if running on batchmode.
 
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
@@ -402,7 +402,7 @@ public class MyTestClass
 ```
 
 > [!IMPORTANT]
-> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview) or [GameViewResolutionAttribute](#gameviewresolution) if running on batchmode.
+> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview), [GameViewResolutionAttribute](#gameviewresolution), or the [GameView resolution command line options](#gameview-resolution) if running on batchmode.
 
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
@@ -943,7 +943,7 @@ public class MyTestClass
 ```
 
 > [!IMPORTANT]
-> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview) or [GameViewResolutionAttribute](#gameviewresolution) if running on batchmode.
+> `GameView` must be visible. Use [FocusGameViewAttribute](#focusgameview), [GameViewResolutionAttribute](#gameviewresolution), or the [GameView resolution command line options](#gameview-resolution) if running on batchmode.
 
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
