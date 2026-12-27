@@ -1,4 +1,4 @@
-// Copyright (c) 2023-2025 Koji Hasegawa.
+// Copyright (c) 2023-2026 Koji Hasegawa.
 // This software is released under the MIT License.
 
 using System;
@@ -25,6 +25,7 @@ namespace TestHelper.Attributes
         private readonly bool _camera;
         private readonly bool _light;
         private readonly bool _unloadOthers;
+        private readonly bool _destroyDontDestroyOnLoadObjects;
         private Scene _beforeActiveScene;
         private Scene _newScene;
 
@@ -39,19 +40,31 @@ namespace TestHelper.Attributes
         /// <param name="camera">true: create main camera object (tagged <c>MainCamera</c>, so <c>Camera.main</c> returns it) in new scene</param>
         /// <param name="light">true: create directional light object in new scene</param>
         /// <param name="unloadOthers">true: unload other scenes before running the test</param>
+        /// <param name="destroyDontDestroyOnLoadObjects">true: destroy the root GameObjects in the DontDestroyOnLoad scene (inactive ones too) before creating the scene, in Play Mode tests.
+        /// The Unity Test Framework's runner and the GameObjects with <c>HideFlags.HideInHierarchy</c> are not destroyed.
+        /// Does nothing in Edit Mode tests.
+        /// The default will become <c>true</c> in a future release.
+        /// </param>
         /// <remarks>
         /// This process runs after <c>OneTimeSetUp</c> and before <c>SetUp</c>.
         /// </remarks>
-        public CreateSceneAttribute(bool camera = false, bool light = false, bool unloadOthers = true)
+        public CreateSceneAttribute(bool camera = false, bool light = false, bool unloadOthers = true,
+            bool destroyDontDestroyOnLoadObjects = false)
         {
             _camera = camera;
             _light = light;
             _unloadOthers = unloadOthers;
+            _destroyDontDestroyOnLoadObjects = destroyDontDestroyOnLoadObjects;
         }
 
         /// <inheritdoc />
         public IEnumerator BeforeTest(ITest test)
         {
+            if (_destroyDontDestroyOnLoadObjects)
+            {
+                yield return DontDestroyOnLoadObjects.DestroyAll();
+            }
+
             var newSceneName = $"Scene of {TestContext.CurrentContext.Test.FullName}";
 
             _beforeActiveScene = SceneManager.GetActiveScene();
