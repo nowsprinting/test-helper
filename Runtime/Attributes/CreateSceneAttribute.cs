@@ -47,6 +47,10 @@ namespace TestHelper.Attributes
         /// </param>
         /// <remarks>
         /// This process runs after <c>OneTimeSetUp</c> and before <c>SetUp</c>.
+        /// <p/>
+        /// The created scene is unloaded after the test, even when the test fails.
+        /// If no other scene is loaded, an empty scene is created before unloading it.
+        /// In Edit Mode tests, the created scene remains while it is the active scene.
         /// </remarks>
         public CreateSceneAttribute(bool camera = false, bool light = false, bool unloadOthers = true,
             bool destroyDontDestroyOnLoadObjects = false)
