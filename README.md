@@ -374,6 +374,9 @@ public class MyTestClass
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
 
+> [!TIP]
+> On Linux, Instant Replay for Unity requires [FFmpeg](https://ffmpeg.org/) to be installed.
+
 
 #### TakeScreenshot
 
