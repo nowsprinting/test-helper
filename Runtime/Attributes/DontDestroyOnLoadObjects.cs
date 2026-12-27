@@ -2,6 +2,7 @@
 // This software is released under the MIT License.
 
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TestHelper.Attributes
@@ -12,6 +13,7 @@ namespace TestHelper.Attributes
     internal static class DontDestroyOnLoadObjects
     {
         private const string TestRunnerName = "Code-based tests runner";
+        private static readonly List<GameObject> s_roots = new List<GameObject>();
 
         /// <summary>
         /// Destroy the DontDestroyOnLoad objects, except the ones the test run depends on, and wait until they are gone.
@@ -30,7 +32,8 @@ namespace TestHelper.Attributes
             var probe = new GameObject("DontDestroyOnLoad probe");
             Object.DontDestroyOnLoad(probe);
 
-            foreach (var root in probe.scene.GetRootGameObjects())
+            probe.scene.GetRootGameObjects(s_roots);
+            foreach (var root in s_roots)
             {
                 // Not only the name: a hidden root is one a package keeps for itself (e.g., Unity IAP),
                 // and the test cannot recreate it.
@@ -41,6 +44,8 @@ namespace TestHelper.Attributes
 
                 Object.Destroy(root);
             }
+
+            s_roots.Clear();
 
             // Not Object.DestroyImmediate, which Unity advises against in a running game: Object.Destroy takes
             // effect at the end of the frame, so wait for it.
