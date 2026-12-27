@@ -407,6 +407,15 @@ public class MyTestClass
 > [!IMPORTANT]
 > Do not place on Edit Mode tests.
 
+> [!IMPORTANT]
+> The after-test processes of attributes run in the order the attributes are written. When used with [CreateSceneAttribute](#createscene), write `[TakeScreenshot]` first, because `CreateSceneAttribute` unloads the created scene after the test.
+
+> [!IMPORTANT]
+> When used with [CreateSceneAttribute](#createscene), specify `camera: true`. Without a camera (the default), the `GameView` background is never cleared, so what a previous test rendered remains in the screenshot (a Screen Space - Overlay `Canvas` does not clear the background by itself).
+
+> [!IMPORTANT]
+> The screenshot is taken after `TearDown`. Note that anything `TearDown` changes on the screen appears in the screenshot.
+
 > [!NOTE]
 > If you want to take screenshots at any time, use the [ScreenshotHelper](#screenshothelper) class.
 
