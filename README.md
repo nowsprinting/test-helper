@@ -95,6 +95,7 @@ public class MyTestClass
 
 > [!TIP]\
 > If you want to destroy the root GameObjects in the DontDestroyOnLoad scene before creating the scene, specify the `destroyDontDestroyOnLoadObjects` option (Play Mode tests only). The default will become `true` in a future release.
+> Inactive GameObjects are destroyed too. A GameObject named `Code-based tests runner` or with `HideFlags.HideInHierarchy` is not destroyed.
 
 > [!NOTE]\
 > This process runs after `OneTimeSetUp` and before `SetUp`
@@ -332,6 +333,7 @@ public class MyTestClass
 
 > [!TIP]\
 > If you want to destroy the root GameObjects in the DontDestroyOnLoad scene before loading the scene, specify the `destroyDontDestroyOnLoadObjects` option (Play Mode tests only). The default will become `true` in a future release.
+> Inactive GameObjects are destroyed too. A GameObject named `Code-based tests runner` or with `HideFlags.HideInHierarchy` is not destroyed.
 
 > [!NOTE]\
 > If you use the Raycaster in your tests, you must delay one frame after loading the scene.
