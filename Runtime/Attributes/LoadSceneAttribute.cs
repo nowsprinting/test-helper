@@ -46,7 +46,8 @@ namespace TestHelper.Attributes
         /// For the process of including a Scene not in "Scenes in Build" to a build for player, see: <c>TestHelper.Editor.TemporaryBuildScenesUsingInTest</c>.
         /// </remarks>
         [SuppressMessage("ReSharper", "ExplicitCallerInfoArgument")]
-        public LoadSceneAttribute(string path = null, [CallerFilePath] string callerFilePath = null)
+        public LoadSceneAttribute(string path = null, bool destroyDontDestroyOnLoadObjects = false,
+            [CallerFilePath] string callerFilePath = null)
             : base(path, callerFilePath)
         {
         }

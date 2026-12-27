@@ -1,12 +1,17 @@
 // Copyright (c) 2023-2025 Koji Hasegawa.
 // This software is released under the MIT License.
 
+// Test-basis: GLOSSARY.md
+
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using TestHelper.Constraints;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using Is = TestHelper.Constraints.Is;
 
 namespace TestHelper.Attributes
 {
@@ -142,6 +147,80 @@ namespace TestHelper.Attributes
                 var scene = SceneManager.GetSceneByName(TestSceneName);
                 Assert.That(scene.isLoaded, Is.False);
             }
+        }
+
+        [TestFixture]
+        public class DestroyDontDestroyOnLoadObjectsOptionTest
+        {
+            private static readonly Dictionary<string, CreateSceneAttribute> s_sutsNotDestroying =
+                new Dictionary<string, CreateSceneAttribute>
+                {
+                    { "omitted", new CreateSceneAttribute() },
+                    { "false", new CreateSceneAttribute(destroyDontDestroyOnLoadObjects: false) },
+                };
+
+            private GameObject _dontDestroyOnLoadObject;
+
+            private GameObject CreateDontDestroyOnLoadObject()
+            {
+                _dontDestroyOnLoadObject = new GameObject("Singleton");
+                Object.DontDestroyOnLoad(_dontDestroyOnLoadObject);
+                return _dontDestroyOnLoadObject;
+            }
+
+            [TearDown]
+            public void TearDown()
+            {
+                // Not left to the next scene load: a DontDestroyOnLoad object outlives it.
+                Object.DestroyImmediate(_dontDestroyOnLoadObject);
+            }
+
+            // Not async Task tests: these tests yield the IEnumerator of BeforeTest and AfterTest the way
+            // Unity Test Framework runs it, and awaiting an IEnumerator needs a library this package does not require.
+#pragma warning disable UTF4006
+            [UnityTest]
+            [Category("Acceptance")]
+            public IEnumerator
+                BeforeTest_DestroyDontDestroyOnLoadObjectsIsTrueInPlayMode_DestroysDontDestroyOnLoadObject(
+                    [Values] bool unloadOthers)
+            {
+                var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
+                var sut = new CreateSceneAttribute(unloadOthers: unloadOthers, destroyDontDestroyOnLoadObjects: true);
+
+                yield return sut.BeforeTest(null);
+
+                Assert.That(dontDestroyOnLoadObject, Is.Destroyed);
+                yield return sut.AfterTest(null);
+            }
+
+            [UnityTest]
+            public IEnumerator
+                BeforeTest_DestroyDontDestroyOnLoadObjectsIsFalseInPlayMode_DoesNotDestroyDontDestroyOnLoadObject(
+                    [Values("omitted", "false")] string destroyDontDestroyOnLoadObjects)
+            {
+                var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
+                var sut = s_sutsNotDestroying[destroyDontDestroyOnLoadObjects];
+
+                yield return sut.BeforeTest(null);
+
+                Assert.That(dontDestroyOnLoadObject, Is.Not.Destroyed);
+                yield return sut.AfterTest(null);
+            }
+
+            [UnityTest]
+            [Category("Acceptance")]
+            public IEnumerator AfterTest_DontDestroyOnLoadObjectExists_DoesNotDestroyDontDestroyOnLoadObject(
+                [Values] bool destroyDontDestroyOnLoadObjects)
+            {
+                var sut = new CreateSceneAttribute(destroyDontDestroyOnLoadObjects: destroyDontDestroyOnLoadObjects);
+                yield return sut.BeforeTest(null);
+                var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
+
+                yield return sut.AfterTest(null);
+
+                Assert.That(dontDestroyOnLoadObject, Is.Not.Destroyed);
+            }
+#pragma warning restore UTF4006
         }
     }
 }

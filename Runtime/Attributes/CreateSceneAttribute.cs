@@ -42,7 +42,8 @@ namespace TestHelper.Attributes
         /// <remarks>
         /// This process runs after <c>OneTimeSetUp</c> and before <c>SetUp</c>.
         /// </remarks>
-        public CreateSceneAttribute(bool camera = false, bool light = false, bool unloadOthers = true)
+        public CreateSceneAttribute(bool camera = false, bool light = false, bool unloadOthers = true,
+            bool destroyDontDestroyOnLoadObjects = false)
         {
             _camera = camera;
             _light = light;
