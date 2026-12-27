@@ -47,6 +47,10 @@ namespace TestHelper.Attributes
         /// </param>
         /// <remarks>
         /// This process runs after <c>OneTimeSetUp</c> and before <c>SetUp</c>.
+        /// <p/>
+        /// The created scene is unloaded after the test, even when the test fails.
+        /// If no other scene is loaded, an empty scene is created before unloading it.
+        /// In Edit Mode tests, the created scene remains while it is the active scene.
         /// </remarks>
         public CreateSceneAttribute(bool camera = false, bool light = false, bool unloadOthers = true,
             bool destroyDontDestroyOnLoadObjects = false)
@@ -134,6 +138,21 @@ namespace TestHelper.Attributes
             }
         }
 
+        // Not SceneManager.sceneCount: it counts scenes still loading. Not loadedSceneCount: Unity 2019.4 lacks it.
+        private bool IsAnotherSceneLoaded()
+        {
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene != _newScene && scene.isLoaded)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <inheritdoc />
         public IEnumerator AfterTest(ITest test)
         {
@@ -147,10 +166,19 @@ namespace TestHelper.Attributes
                 SceneManager.SetActiveScene(_beforeActiveScene);
             }
 
-            if (SceneManager.GetActiveScene() != _newScene)
+            // Edit Mode is left as is: its untitled scene does not block the next NewScene.
+            if (!Application.isPlaying && SceneManager.GetActiveScene() == _newScene)
             {
-                yield return SceneManager.UnloadSceneAsync(_newScene);
+                yield break;
             }
+
+            // Unity cannot unload the last loaded scene, and leaving it loaded would keep its name taken on a retry.
+            if (!IsAnotherSceneLoaded())
+            {
+                SceneManager.CreateScene($"Empty scene after {_newScene.name}");
+            }
+
+            yield return SceneManager.UnloadSceneAsync(_newScene);
         }
     }
 }
