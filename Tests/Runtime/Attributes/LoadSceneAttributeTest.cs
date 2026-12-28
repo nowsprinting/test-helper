@@ -2,16 +2,26 @@
 // This software is released under the MIT License.
 
 // Test-basis: GLOSSARY.md
+// Test-basis: https://docs.unity3d.com/2019.4/Documentation/Manual/AsynchronousShaderCompilation.html
 
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using NUnit.Framework;
 using TestHelper.Constraints;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Utils;
 using Is = TestHelper.Constraints.Is;
+using Object = UnityEngine.Object;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace TestHelper.Attributes
 {
@@ -19,15 +29,13 @@ namespace TestHelper.Attributes
     public class LoadSceneAttributeTest
     {
         private const string TestScene = "Packages/com.nowsprinting.test-helper/Tests/Scenes/NotInScenesInBuild.unity";
+        private const string SingleColorScene = "Packages/com.nowsprinting.test-helper/Tests/Scenes/SingleColor.unity";
+
+        private const string SingleColorShader =
+            "Packages/com.nowsprinting.test-helper/Tests/Scenes/SingleColor.shader";
+
         private const string ObjectName = "CubeInNotInScenesInBuild";
         private const string RunnerName = "Code-based tests runner";
-
-        private static readonly Dictionary<string, LoadSceneAttribute> s_sutsNotDestroying =
-            new Dictionary<string, LoadSceneAttribute>
-            {
-                { "false", new LoadSceneAttribute(TestScene, destroyDontDestroyOnLoadObjects: false) },
-                { "omitted", new LoadSceneAttribute(TestScene) },
-            };
 
         private static readonly Dictionary<string, (string name, HideFlags hideFlags, int count)> s_rulesDestroying =
             new Dictionary<string, (string name, HideFlags hideFlags, int count)>
@@ -130,11 +138,21 @@ namespace TestHelper.Attributes
         // Unity Test Framework runs it, and awaiting an IEnumerator needs a library this package does not require.
 #pragma warning disable UTF4006
         [UnityTest]
-        public IEnumerator BeforeTest_DestroyDontDestroyOnLoadObjectsIsFalse_DoesNotDestroyDontDestroyOnLoadObject(
-            [Values("false", "omitted")] string destroyDontDestroyOnLoadObjects)
+        public IEnumerator BeforeTest_DestroyDontDestroyOnLoadObjectsIsFalse_DoesNotDestroyDontDestroyOnLoadObject()
         {
             var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
-            var sut = s_sutsNotDestroying[destroyDontDestroyOnLoadObjects];
+            var sut = new LoadSceneAttribute(TestScene, destroyDontDestroyOnLoadObjects: false);
+
+            yield return sut.BeforeTest(null);
+
+            Assert.That(dontDestroyOnLoadObject, Is.Not.Destroyed);
+        }
+
+        [UnityTest]
+        public IEnumerator BeforeTest_DestroyDontDestroyOnLoadObjectsIsOmitted_DoesNotDestroyDontDestroyOnLoadObject()
+        {
+            var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
+            var sut = new LoadSceneAttribute(TestScene);
 
             yield return sut.BeforeTest(null);
 
@@ -254,6 +272,64 @@ namespace TestHelper.Attributes
             yield return sut.AfterTest(null);
 
             Assert.That(dontDestroyOnLoadObject, Is.Not.Destroyed);
+        }
+
+#if UNITY_EDITOR
+        // Not compiled for the player: the shader has no placeholder to wait out there, and making it
+        // uncompiled needs UnityEditor.ShaderUtil.
+        [UnityTest]
+        [Category("Acceptance")]
+        [FocusGameView]
+        [IgnoreBatchMode("WaitForEndOfFrame is not evoked in batchmode.")]
+        public IEnumerator
+            BeforeTest_WaitForShaderCompilationIsTrueAndSceneHasUncompiledShader_WaitsForShaderCompilation()
+        {
+            Assume.That(EditorSettings.asyncShaderCompilation, Is.True);
+            // Not ShaderUtil.ClearCachedData nor a forced reimport: the shader stays compiled after both.
+            // A function under a unique name changes the source, so no compiled variant of it exists.
+            var uniqueSource = File.ReadAllText(SingleColorShader)
+                .Replace("ENDCG", $"float Unused{Guid.NewGuid():N}() {{ return 0; }}\nENDCG");
+            ShaderUtil.UpdateShaderAsset(AssetDatabase.LoadAssetAtPath<Shader>(SingleColorShader), uniqueSource);
+            var sut = new LoadSceneAttribute(SingleColorScene, waitForShaderCompilation: true);
+
+            yield return sut.BeforeTest(null);
+
+            yield return new WaitForEndOfFrame();
+            var screen = ScreenCapture.CaptureScreenshotAsTexture();
+            var actual = screen.GetPixel(screen.width / 2, screen.height / 2);
+            Object.Destroy(screen);
+            Assert.That(actual, Is.EqualTo(Color.red).Using(new ColorEqualityComparer(0.1f)));
+        }
+#endif
+
+        [UnityTest]
+        public IEnumerator BeforeTest_WaitForShaderCompilationIsFalse_DoesNotWaitForShaderCompilation()
+        {
+            var sut = new LoadSceneAttribute(TestScene, waitForShaderCompilation: false);
+            var sceneLoadedFrame = -1;
+            UnityAction<Scene, LoadSceneMode> recordFrame = (_, __) => sceneLoadedFrame = Time.frameCount;
+            SceneManager.sceneLoaded += recordFrame;
+
+            yield return sut.BeforeTest(null);
+            var actual = Time.frameCount;
+
+            SceneManager.sceneLoaded -= recordFrame;
+            Assert.That(actual, Is.EqualTo(sceneLoadedFrame));
+        }
+
+        [UnityTest]
+        public IEnumerator BeforeTest_WaitForShaderCompilationIsOmitted_DoesNotWaitForShaderCompilation()
+        {
+            var sut = new LoadSceneAttribute(TestScene);
+            var sceneLoadedFrame = -1;
+            UnityAction<Scene, LoadSceneMode> recordFrame = (_, __) => sceneLoadedFrame = Time.frameCount;
+            SceneManager.sceneLoaded += recordFrame;
+
+            yield return sut.BeforeTest(null);
+            var actual = Time.frameCount;
+
+            SceneManager.sceneLoaded -= recordFrame;
+            Assert.That(actual, Is.EqualTo(sceneLoadedFrame));
         }
 #pragma warning restore UTF4006
     }

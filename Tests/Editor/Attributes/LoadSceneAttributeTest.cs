@@ -2,6 +2,7 @@
 // This software is released under the MIT License.
 
 // Test-basis: GLOSSARY.md
+// Test-basis: https://docs.unity3d.com/2019.4/Documentation/Manual/AsynchronousShaderCompilation.html
 
 using System.Collections;
 using NUnit.Framework;
@@ -29,6 +30,15 @@ namespace TestHelper.Editor.Attributes
         [Category("Acceptance")]
         [LoadScene(TestScene, destroyDontDestroyOnLoadObjects: true)]
         public void BeforeTest_DestroyDontDestroyOnLoadObjectsIsTrueInEditMode_LoadsScene()
+        {
+            var cube = GameObject.Find(ObjectName);
+            Assert.That(cube, Is.Not.Null);
+        }
+
+        [Test]
+        [Category("Acceptance")]
+        [LoadScene(TestScene, waitForShaderCompilation: true)]
+        public void BeforeTest_WaitForShaderCompilationIsTrueInEditMode_LoadsScene()
         {
             var cube = GameObject.Find(ObjectName);
             Assert.That(cube, Is.Not.Null);
