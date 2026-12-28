@@ -30,7 +30,10 @@ namespace TestHelper.Attributes
     {
         private const string TestScene = "Packages/com.nowsprinting.test-helper/Tests/Scenes/NotInScenesInBuild.unity";
         private const string SingleColorScene = "Packages/com.nowsprinting.test-helper/Tests/Scenes/SingleColor.unity";
-        private const string SingleColorShader = "Packages/com.nowsprinting.test-helper/Tests/Scenes/SingleColor.shader";
+
+        private const string SingleColorShader =
+            "Packages/com.nowsprinting.test-helper/Tests/Scenes/SingleColor.shader";
+
         private const string ObjectName = "CubeInNotInScenesInBuild";
         private const string RunnerName = "Code-based tests runner";
 
@@ -309,7 +312,7 @@ namespace TestHelper.Attributes
         {
             var sut = s_sutsNotWaiting[waitForShaderCompilation];
             var sceneLoadedFrame = -1;
-            UnityAction<Scene, LoadSceneMode> recordFrame = (scene, mode) => sceneLoadedFrame = Time.frameCount;
+            UnityAction<Scene, LoadSceneMode> recordFrame = (_, __) => sceneLoadedFrame = Time.frameCount;
             SceneManager.sceneLoaded += recordFrame;
 
             yield return sut.BeforeTest(null);
