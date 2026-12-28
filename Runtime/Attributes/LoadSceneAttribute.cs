@@ -8,6 +8,7 @@ using System.Runtime.CompilerServices;
 using NUnit.Framework.Interfaces;
 using TestHelper.Attributes.Internals;
 using TestHelper.RuntimeInternals;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -22,6 +23,7 @@ namespace TestHelper.Attributes
     public class LoadSceneAttribute : BuildSceneAttribute, IOuterUnityTestAction
     {
         private readonly bool _destroyDontDestroyOnLoadObjects;
+        private readonly bool _waitForShaderCompilation;
 
         /// <summary>
         /// Load a scene before running the test.
@@ -46,6 +48,10 @@ namespace TestHelper.Attributes
         /// Does nothing in Edit Mode tests.
         /// The default will become <c>true</c> in a future release.
         /// </param>
+        /// <param name="waitForShaderCompilation">true: after the scene is loaded, wait one frame and then wait until the asynchronous shader compilation completes (<c>ShaderUtil.anythingCompiling</c> becomes false), in Play Mode tests in the Editor.
+        /// Use it to keep the placeholder the Editor renders while a shader is being compiled out of screenshots.
+        /// Does nothing on the player and in Edit Mode tests.
+        /// </param>
         /// <param name="callerFilePath">Test file path set by <see cref="CallerFilePathAttribute"/></param>
         /// <remarks>
         /// This process runs after <c>OneTimeSetUp</c> and before <c>SetUp</c>.
@@ -59,6 +65,7 @@ namespace TestHelper.Attributes
             : base(path, callerFilePath)
         {
             _destroyDontDestroyOnLoadObjects = destroyDontDestroyOnLoadObjects;
+            _waitForShaderCompilation = waitForShaderCompilation;
         }
 
         /// <inheritdoc />
@@ -72,6 +79,23 @@ namespace TestHelper.Attributes
             // ReSharper disable once ExplicitCallerInfoArgument
             yield return SceneManagerHelper.LoadSceneAsync(ScenePath, LoadSceneMode.Single, LocalPhysicsMode.None,
                 CallerFilePath);
+
+            // Not inside the #if below: a field read only in the Editor raises CS0414 in player builds.
+            if (!_waitForShaderCompilation || !Application.isPlaying)
+            {
+                yield break;
+            }
+
+#if UNITY_EDITOR
+            // Not checking anythingCompiling right after the load: the Editor starts compiling a shader
+            // when it is first rendered, so nothing is compiling until a frame is rendered.
+            yield return null;
+
+            while (UnityEditor.ShaderUtil.anythingCompiling)
+            {
+                yield return null;
+            }
+#endif
         }
 
         /// <inheritdoc />

@@ -335,6 +335,9 @@ public class MyTestClass
 > If you want to destroy the root GameObjects in the DontDestroyOnLoad scene before loading the scene, specify the `destroyDontDestroyOnLoadObjects` option (Play Mode tests only). The default will become `true` in a future release.
 > Inactive GameObjects are destroyed too. A GameObject named `Code-based tests runner` or with `HideFlags.HideInHierarchy` is not destroyed.
 
+> [!TIP]
+> If you want to wait until shader compilation completes before running the test method, specify the `waitForShaderCompilation` option (Play Mode tests in the Editor only).
+
 > [!NOTE]
 > If you use the Raycaster in your tests, you must delay one frame after loading the scene.
 
