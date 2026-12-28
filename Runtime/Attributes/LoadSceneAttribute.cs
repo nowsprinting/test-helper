@@ -55,7 +55,7 @@ namespace TestHelper.Attributes
         /// </remarks>
         [SuppressMessage("ReSharper", "ExplicitCallerInfoArgument")]
         public LoadSceneAttribute(string path = null, bool destroyDontDestroyOnLoadObjects = false,
-            [CallerFilePath] string callerFilePath = null)
+            bool waitForShaderCompilation = false, [CallerFilePath] string callerFilePath = null)
             : base(path, callerFilePath)
         {
             _destroyDontDestroyOnLoadObjects = destroyDontDestroyOnLoadObjects;
