@@ -1070,6 +1070,20 @@ Or, you can specify width and height with `-testHelperGameViewWidth` and `-testH
 
 
 
+## Agent Skills
+
+This package bundles an [agent skill](https://agentskills.io/) that guides coding agents to the Test Helper API that fits what a test needs.
+
+To add the skill to your project, select one of the following menu items:
+
+- **Window > Test Helper > Add Agent Skills to Project > Claude Code (.claude)**: Copies the skill into the `.claude/skills/` directory under the project root.
+- **Window > Test Helper > Add Agent Skills to Project > Codex and others (.agents)**: Copies the skill into the `.agents/skills/` directory under the project root.
+
+> [!NOTE]
+> Select the menu item again after upgrading this package; it overwrites the copied skill with the bundled version.
+
+
+
 ## License
 
 MIT License
