@@ -37,20 +37,6 @@ namespace TestHelper.Attributes
         private const string ObjectName = "CubeInNotInScenesInBuild";
         private const string RunnerName = "Code-based tests runner";
 
-        private static readonly Dictionary<string, LoadSceneAttribute> s_sutsNotDestroying =
-            new Dictionary<string, LoadSceneAttribute>
-            {
-                { "false", new LoadSceneAttribute(TestScene, destroyDontDestroyOnLoadObjects: false) },
-                { "omitted", new LoadSceneAttribute(TestScene) },
-            };
-
-        private static readonly Dictionary<string, LoadSceneAttribute> s_sutsNotWaiting =
-            new Dictionary<string, LoadSceneAttribute>
-            {
-                { "false", new LoadSceneAttribute(TestScene, waitForShaderCompilation: false) },
-                { "omitted", new LoadSceneAttribute(TestScene) },
-            };
-
         private static readonly Dictionary<string, (string name, HideFlags hideFlags, int count)> s_rulesDestroying =
             new Dictionary<string, (string name, HideFlags hideFlags, int count)>
             {
@@ -152,11 +138,21 @@ namespace TestHelper.Attributes
         // Unity Test Framework runs it, and awaiting an IEnumerator needs a library this package does not require.
 #pragma warning disable UTF4006
         [UnityTest]
-        public IEnumerator BeforeTest_DestroyDontDestroyOnLoadObjectsIsFalse_DoesNotDestroyDontDestroyOnLoadObject(
-            [Values("false", "omitted")] string destroyDontDestroyOnLoadObjects)
+        public IEnumerator BeforeTest_DestroyDontDestroyOnLoadObjectsIsFalse_DoesNotDestroyDontDestroyOnLoadObject()
         {
             var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
-            var sut = s_sutsNotDestroying[destroyDontDestroyOnLoadObjects];
+            var sut = new LoadSceneAttribute(TestScene, destroyDontDestroyOnLoadObjects: false);
+
+            yield return sut.BeforeTest(null);
+
+            Assert.That(dontDestroyOnLoadObject, Is.Not.Destroyed);
+        }
+
+        [UnityTest]
+        public IEnumerator BeforeTest_DestroyDontDestroyOnLoadObjectsIsOmitted_DoesNotDestroyDontDestroyOnLoadObject()
+        {
+            var dontDestroyOnLoadObject = CreateDontDestroyOnLoadObject();
+            var sut = new LoadSceneAttribute(TestScene);
 
             yield return sut.BeforeTest(null);
 
@@ -307,10 +303,24 @@ namespace TestHelper.Attributes
 #endif
 
         [UnityTest]
-        public IEnumerator BeforeTest_WaitForShaderCompilationIsFalse_DoesNotWaitForShaderCompilation(
-            [Values("false", "omitted")] string waitForShaderCompilation)
+        public IEnumerator BeforeTest_WaitForShaderCompilationIsFalse_DoesNotWaitForShaderCompilation()
         {
-            var sut = s_sutsNotWaiting[waitForShaderCompilation];
+            var sut = new LoadSceneAttribute(TestScene, waitForShaderCompilation: false);
+            var sceneLoadedFrame = -1;
+            UnityAction<Scene, LoadSceneMode> recordFrame = (_, __) => sceneLoadedFrame = Time.frameCount;
+            SceneManager.sceneLoaded += recordFrame;
+
+            yield return sut.BeforeTest(null);
+            var actual = Time.frameCount;
+
+            SceneManager.sceneLoaded -= recordFrame;
+            Assert.That(actual, Is.EqualTo(sceneLoadedFrame));
+        }
+
+        [UnityTest]
+        public IEnumerator BeforeTest_WaitForShaderCompilationIsOmitted_DoesNotWaitForShaderCompilation()
+        {
+            var sut = new LoadSceneAttribute(TestScene);
             var sceneLoadedFrame = -1;
             UnityAction<Scene, LoadSceneMode> recordFrame = (_, __) => sceneLoadedFrame = Time.frameCount;
             SceneManager.sceneLoaded += recordFrame;
