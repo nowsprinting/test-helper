@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TestHelper.Attributes
+namespace TestHelper.Attributes.Internals
 {
     /// <summary>
     /// The root GameObjects in the DontDestroyOnLoad scene.

@@ -6,6 +6,7 @@ using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using NUnit.Framework.Interfaces;
+using TestHelper.Attributes.Internals;
 using TestHelper.RuntimeInternals;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
