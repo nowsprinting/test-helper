@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TestHelper.Attributes
+namespace TestHelper.Attributes.Internals
 {
     /// <summary>
     /// The root GameObjects in the DontDestroyOnLoad scene.
@@ -32,6 +32,7 @@ namespace TestHelper.Attributes
             var probe = new GameObject("DontDestroyOnLoad probe");
             Object.DontDestroyOnLoad(probe);
 
+            s_roots.Clear();
             probe.scene.GetRootGameObjects(s_roots);
             foreach (var root in s_roots)
             {
@@ -44,8 +45,6 @@ namespace TestHelper.Attributes
 
                 Object.Destroy(root);
             }
-
-            s_roots.Clear();
 
             // Not Object.DestroyImmediate, which Unity advises against in a running game: Object.Destroy takes
             // effect at the end of the frame, so wait for it.
